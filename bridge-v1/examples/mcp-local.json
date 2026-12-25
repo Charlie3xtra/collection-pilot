@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "collection-bridge": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/collection-pilot/bridge-v1/mcp.mjs"],
+      "env": {"COLLECTION_BRIDGE_ROOT": "/ABSOLUTE/PATH/collection-pilot"}
+    }
+  }
+}

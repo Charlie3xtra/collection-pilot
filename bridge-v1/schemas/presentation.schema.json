@@ -1,0 +1,563 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:collection-bridge:presentation:1",
+  "title": "Collection display presentation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "template": {
+      "enum": [
+        "place",
+        "tool",
+        "product",
+        "travel",
+        "recipe",
+        "article",
+        "video"
+      ]
+    },
+    "layout": {
+      "enum": [
+        "standard",
+        "feature"
+      ]
+    },
+    "accent": {
+      "enum": [
+        "blue",
+        "red",
+        "yellow",
+        "paper"
+      ]
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 8192
+      },
+      "maxItems": 12
+    },
+    "primary_source_id": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "area": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "precision": {
+              "enum": [
+                "country",
+                "region",
+                "city",
+                "district",
+                "approximate"
+              ]
+            },
+            "status": {
+              "enum": [
+                "source_claim",
+                "externally_verified",
+                "inferred",
+                "unknown"
+              ]
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "uniqueItems": true,
+              "minItems": 1,
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "label",
+            "precision",
+            "status",
+            "source_ids"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "restaurant",
+            "cafe",
+            "sight",
+            "stay",
+            "other"
+          ]
+        },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "lng": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "coordinate_system": {
+              "enum": [
+                "wgs84",
+                "gcj02",
+                "bd09"
+              ]
+            },
+            "status": {
+              "enum": [
+                "source_claim",
+                "externally_verified",
+                "inferred",
+                "unknown"
+              ]
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "uniqueItems": true,
+              "minItems": 1,
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "lat",
+            "lng",
+            "coordinate_system",
+            "status",
+            "source_ids"
+          ]
+        },
+        "price": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "status": {
+              "enum": [
+                "source_claim",
+                "externally_verified",
+                "inferred",
+                "unknown"
+              ]
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "uniqueItems": true,
+              "minItems": 1,
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "text",
+            "status",
+            "source_ids"
+          ]
+        },
+        "opening_hours": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "map_url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 8192
+        }
+      },
+      "required": []
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 8192
+        },
+        "repo_url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 8192
+        },
+        "pricing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "status": {
+              "enum": [
+                "source_claim",
+                "externally_verified",
+                "inferred",
+                "unknown"
+              ]
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "uniqueItems": true,
+              "minItems": 1,
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "text",
+            "status",
+            "source_ids"
+          ]
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "maxItems": 20
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "maxItems": 12
+        }
+      },
+      "required": []
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "price": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "status": {
+              "enum": [
+                "source_claim",
+                "externally_verified",
+                "inferred",
+                "unknown"
+              ]
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "uniqueItems": true,
+              "minItems": 1,
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "text",
+            "status",
+            "source_ids"
+          ]
+        },
+        "purchase_url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 8192
+        },
+        "specs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "status": {
+                "enum": [
+                  "source_claim",
+                  "externally_verified",
+                  "inferred",
+                  "unknown"
+                ]
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "uniqueItems": true,
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "label",
+              "value",
+              "status",
+              "source_ids"
+            ]
+          },
+          "maxItems": 30
+        }
+      },
+      "required": []
+    },
+    "travel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "destination": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 1500
+              },
+              "location": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "coordinate_system": {
+                    "enum": [
+                      "wgs84",
+                      "gcj02",
+                      "bd09"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "source_claim",
+                      "externally_verified",
+                      "inferred",
+                      "unknown"
+                    ]
+                  },
+                  "source_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "uniqueItems": true,
+                    "minItems": 1,
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lng",
+                  "coordinate_system",
+                  "status",
+                  "source_ids"
+                ]
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "maxItems": 30
+        }
+      },
+      "required": []
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "servings": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "time_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10080
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "amount": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "maxItems": 80
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "maxItems": 50
+        }
+      },
+      "required": []
+    },
+    "article": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lead": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "reading_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": []
+    },
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 604800
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "at",
+              "title"
+            ]
+          },
+          "maxItems": 100
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [
+    "template"
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:collection-bridge:job:1",
+  "title": "Collection analysis job v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "job_id",
+    "task",
+    "item",
+    "sources",
+    "instructions",
+    "result_schema"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "1.0"
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^job_[a-f0-9]{24}$"
+    },
+    "task": {
+      "const": "analyze_saved_item"
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "platform",
+        "title",
+        "url",
+        "author",
+        "saved_at",
+        "content"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "enum": [
+            "bilibili",
+            "douyin",
+            "coolapk"
+          ]
+        },
+        "published_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "author": {
+          "type": "string"
+        },
+        "saved_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "v1 compatibility field: first observed by this system, not the original platform favorite timestamp."
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "completeness",
+            "material_limits"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "completeness": {
+              "enum": [
+                "metadata_only",
+                "summary",
+                "source_text_returned",
+                "multimodal_partial"
+              ]
+            },
+            "material_limits": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "uri",
+          "retrieval_status",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "original",
+              "image",
+              "transcript",
+              "external_page"
+            ]
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "retrieval_status": {
+            "enum": [
+              "available_text",
+              "pointer_only"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "original_author",
+              "author_reply",
+              "public_comment",
+              "platform_ai",
+              "official_reference",
+              "third_party_reference"
+            ]
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "coverage": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "retrieval_method": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "alias_of": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "quote_options": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^q_[a-f0-9]{16}$"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "instructions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "result_schema": {
+      "const": "urn:collection-bridge:result:1"
+    },
+    "investigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy_version",
+        "material_version"
+      ],
+      "properties": {
+        "strategy_version": {
+          "type": "string"
+        },
+        "material_version": {
+          "type": "string"
+        },
+        "previous_answer": {
+          "type": "object"
+        },
+        "next_action": {
+          "type": "string"
+        },
+        "research": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "collection-bridge": {
+      "command": "ssh",
+      "args": [
+        "-T",
+        "-o", "BatchMode=yes",
+        "-o", "ConnectTimeout=10",
+        "-i", "C:/Users/YOUR_USER/.ssh/collection_bridge",
+        "user@192.168.31.133",
+        "env", "COLLECTION_BRIDGE_ROOT=/home/user/collection-pilot",
+        "/usr/bin/node", "/home/user/collection-pilot/bridge-v1/mcp.mjs"
+      ]
+    }
+  }
+}

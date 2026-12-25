@@ -1,0 +1,29 @@
+# Private credentials, cookies, and runtime configs
+web-access.txt
+private-web-access.txt
+web-auth.json
+research-cookies-*.json
+maps-config.json
+media-config.json
+analysis-worker.json
+pipeline-config.json
+pipeline-parallel-trial.json
+research-config.json
+coolapk-guest-device.json
+
+# Personal data dumps and runtime state
+coolapk-collections.json
+coolapk-*-response.json
+folders.json
+missing-detail.json
+last-run.json
+*-last-run.json
+*-last.json
+bridge-status.json
+maps/public-state.json
+
+# One-off test logs, audits, and validation snapshots
+*-tests.txt
+*-tests-*.txt
+audit-*/
+*-validation*.json

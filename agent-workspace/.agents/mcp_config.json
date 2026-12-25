@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "collection-bridge": {
+      "command": "/usr/bin/node",
+      "args": [
+        "/home/user/collection-pilot/bridge-v1/mcp.mjs"
+      ],
+      "env": {
+        "COLLECTION_BRIDGE_ROOT": "/home/user/collection-pilot",
+        "COLLECTION_BRIDGE_READ_ONLY": "1",
+        "NODE_USE_ENV_PROXY": "1"
+      }
+    }
+  }
+}

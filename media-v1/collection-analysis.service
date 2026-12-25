@@ -1,0 +1,13 @@
+[Unit]
+Description=Prepare media and analyze personal collections
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/user/collection-pilot
+ExecStart=/usr/bin/node /home/user/collection-pilot/media-v1/pipeline.mjs --root /home/user/collection-pilot --mode analyze
+TimeoutStartSec=2h
+UMask=0077
+Environment=NODE_NO_WARNINGS=1
+Nice=10
+NoNewPrivileges=true

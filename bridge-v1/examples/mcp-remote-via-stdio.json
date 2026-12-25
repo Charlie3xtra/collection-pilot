@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "collection-bridge": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/bridge-v1/mcp.mjs"],
+      "env": {
+        "COLLECTION_BRIDGE_URL": "https://YOUR-BRIDGE-DOMAIN",
+        "COLLECTION_BRIDGE_TOKEN": "REPLACE-WITH-YOUR-API-TOKEN"
+      }
+    }
+  }
+}

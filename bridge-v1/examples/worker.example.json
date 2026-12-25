@@ -1,0 +1,11 @@
+{
+  "worker_name": "your-agent",
+  "timeout_seconds": 600,
+  "argv": [
+    "/ABSOLUTE/PATH/your-noninteractive-agent-command",
+    "--input", "{job_file}",
+    "--output", "{result_file}",
+    "--instructions", "{protocol_file}",
+    "--schema", "{result_schema}"
+  ]
+}

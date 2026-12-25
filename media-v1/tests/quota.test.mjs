@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {parseUsage,availableModels,quotaPlan,modelPool} from '../agy-quota.mjs';
+import {upstreamFailure} from '../agent-response.mjs';
+const now=Date.parse('2026-10-20T09:00:00Z');
+const usage=JSON.stringify({response:'Gemini Models\tWeekly Limit Remaining\t98%\t2026-10-26T09:23:25Z\nGemini Models\tFive Hour Limit Remaining\t99%\t2026-10-20T11:50:37Z\nClaude and GPT models\tWeekly Limit Remaining\t50%\t2026-10-27T08:29:56Z\nClaude and GPT models\tFive Hour Limit Remaining\t0%\t2026-10-20T13:29:56Z'});
+test('usage parsing respects shared pools and actual UTC reset times',()=>{
+ const state=parseUsage(usage,now);assert.equal(state.pools.claude_gpt.five_hour.remaining_percent,0);
+ assert.equal(modelPool('gpt-oss-120b-medium'),modelPool('claude-sonnet-4-6'));
+ const models=['claude-sonnet-4-6','gpt-oss-120b-medium','gemini-3.8-flash-low'];
+ assert.deepEqual(availableModels(models,state,now).models,['gemini-3.8-flash-low']);
+ assert.equal(availableModels(models,state,now).retry_at,'2026-10-20T13:29:56.000Z');
+ assert.equal(availableModels(models,state,Date.parse('2026-10-20T13:30:00Z')).models.length,3);
+ assert.throws(()=>parseUsage('{"response":"unknown report"}',now));
+});
+test('model capacity blocks only one model; exhausted pools block all their models',()=>{
+ const state=parseUsage(usage,now);state.blocks={'model:gemini-3.8-flash-low':{retry_at:'2026-10-20T09:10:00Z'}};
+ assert.deepEqual(availableModels(['gemini-3.8-flash-low','gemini-3.8-flash-medium'],state,now).models,['gemini-3.8-flash-medium']);
+ state.blocks['pool:gemini']={retry_at:'2026-10-20T11:50:37Z'};
+ assert.equal(availableModels(['gemini-3.8-flash-low','gemini-3.8-flash-medium'],state,now).models.length,0);
+ const failure=upstreamFailure('429 RESOURCE_EXHAUSTED Individual quota reached. Resets in 4h37m58s');
+ assert.equal(failure.kind,'quota');assert.ok(Date.parse(failure.retry_at)>Date.now()+4*3600000);
+});
+test('quota discovery is cached and discovery failure does not start paid model work',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'forms-quota-test-'));
+ t.after(()=>{assert.equal(path.dirname(root),path.resolve(os.tmpdir()));assert.ok(path.basename(root).startsWith('forms-quota-test-'));fs.rmSync(root,{recursive:true,force:true});});
+ let calls=0;const execute=async argv=>{calls++;assert.equal(argv[2],'/usage');return usage;};
+ const first=await quotaPlan(root,{execute,now});assert.equal(first.ready,true);
+ assert.equal((await quotaPlan(root,{execute,now:now+1000})).ready,true);assert.equal(calls,1);
+ const failed=await quotaPlan(root,{execute:async()=>{throw new Error('EOF');},force:true,now:now+2000});
+ assert.equal(failed.ready,false);assert.equal(failed.kind,'network');assert.equal(failed.quota.claude_gpt.five_hour.remaining_percent,0);
+ const waiting=await quotaPlan(root,{execute:async()=>{throw new Error('must not retry during cooldown');},now:now+3000});assert.equal(waiting.ready,false);assert.equal(waiting.kind,'network');
+ fs.writeFileSync(path.join(root,'agent-quota.json'),JSON.stringify({checked_at:'corrupt',pools:{}}));
+ assert.equal((await quotaPlan(root,{execute,now:now+4000})).ready,true);assert.equal(calls,2);
+ const busy=parseUsage(usage,now);busy.blocks={'model:gemini-3.8-flash-low':{kind:'capacity',retry_at:'2026-10-20T09:10:00.000Z'},'model:gemini-3.8-flash-medium':{kind:'capacity',retry_at:'2026-10-20T09:12:00.000Z'}};fs.writeFileSync(path.join(root,'agent-quota.json'),JSON.stringify(busy));
+ const unavailable=await quotaPlan(root,{execute,now:now+5000});assert.equal(unavailable.ready,false);assert.equal(unavailable.kind,'capacity');assert.equal(unavailable.retry_at,'2026-10-20T09:10:00.000Z');
+});
